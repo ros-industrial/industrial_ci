@@ -72,7 +72,7 @@ function ici_gpg {
     local keyring=$1
     shift
     ici_guard ici_asroot touch "$keyring"
-    ici_cmd ici_asroot gpg --homedir "$homedir" --no-auto-check-trustdb --trust-model always --no-options --no-default-keyring --secret-keyring /dev/null --keyring "$keyring" "$@"
+    ici_label ici_asroot gpg --homedir "$homedir" --no-auto-check-trustdb --trust-model always --no-options --no-default-keyring --secret-keyring /dev/null --keyring "$keyring" "$@"
 }
 
 function ici_gpg_import {
@@ -119,12 +119,12 @@ function ici_init_apt {
 
     if 2>/dev/null apt-key adv -k C1CF6E31E6BADE8868B172B4F42ED6FBAB17C654 | grep -q expired; then
         ici_warn "Expired ROS repository key found, installing new one"
-        ici_retry 3 ici_cmd apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-key C1CF6E31E6BADE8868B172B4F42ED6FBAB17C654
+        ici_retry 3 ici_label apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-key C1CF6E31E6BADE8868B172B4F42ED6FBAB17C654
     fi
 
     if 2>/dev/null apt-key adv -k 4B63CF8FDE49746E98FA01DDAD19BAB3CBF125EA | grep -q expired; then
         ici_warn "Expired ROS snapshots key found, installing new one"
-        ici_retry 3 ici_cmd apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-key 4B63CF8FDE49746E98FA01DDAD19BAB3CBF125EA
+        ici_retry 3 ici_label apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-key 4B63CF8FDE49746E98FA01DDAD19BAB3CBF125EA
     fi
 
     if [ -f /usr/share/keyrings/ros1-latest-archive-keyring.gpg ]; then
@@ -348,7 +348,7 @@ function ici_setup_rosdep {
     fi
 
     if ! [ -d /etc/ros/rosdep/sources.list.d ]; then
-        ici_cmd ici_quiet ici_asroot rosdep init
+        ici_retry 3 ici_label ici_quiet ici_asroot rosdep init
     fi
     update_opts=()
     if [ -z "${ROSDISTRO_INDEX_URL:-}" ]; then
@@ -366,7 +366,7 @@ function ici_setup_rosdep {
         update_opts+=(--include-eol-distros)
     fi
 
-    ici_retry 2 ici_cmd ici_quiet rosdep update "${update_opts[@]}"
+    ici_retry 3 ici_label ici_quiet rosdep update "${update_opts[@]}"
 }
 
 function ici_extend_space {

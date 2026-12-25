@@ -363,6 +363,8 @@ function ici_removed_hook() {
   done
 }
 
+# Runs a command up to $1 times, exits if all tries failed.
+# The command must return its error: ici_cmd and ici_guard exit on the first one, use ici_label instead.
 function ici_retry {
   ici_trace "$@"
   local tries=$1; shift
@@ -371,11 +373,10 @@ function ici_retry {
   for ((i=1;i<=tries;i++)); do
     "$@" && return 0
     ret=$?
-    sleep 1;
+    if [ "$i" -lt "$tries" ]; then sleep $((i * 5)); fi
   done
 
-  ici_color_output ${ANSI_RED} "'$*' failed $tries times"
-  return "$ret"
+  ici_error "'$*' failed $tries times" "$ret"
 }
 
 function ici_get_log_cmd {

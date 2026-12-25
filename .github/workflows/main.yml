@@ -100,6 +100,8 @@ jobs:
           - {ROS_DISTRO: kinetic, ADDITIONAL_DEBS: 'ros-melodic-opencv3', DEBUG_BASH: true, EXPECT_EXIT_CODE: 100} # This should fail (trying from a wrong distro).
           - {ROS_DISTRO: kinetic, UPSTREAM_WORKSPACE: file, ROSINSTALL_FILENAME: .ci.rosinstall}  # Testing arbitrary file name without ROS_DISTRO suffix. As of 6/3/2016 this fails due to https://github.com/ros-industrial/industrial_core/pull/144#issuecomment-223186764
           - {ROS_DISTRO: kinetic, UPSTREAM_WORKSPACE: file, ROSINSTALL_FILENAME: .i.do.not.exist, EXPECT_EXIT_CODE: 1}
+          # The first "rosdep init" and "rosdep update" fail and have to be retried
+          - {ROS_DISTRO: jazzy, BEFORE_SETUP_ROSDEP_EMBED: 'ici_apt_install python3-rosdep; rosdep() { if [[ "$$1" =~ ^(init|update)$ ]] && [ ! -e "/tmp/$$1_failed" ]; then touch "/tmp/$$1_failed"; return 1; fi; command rosdep "$$@"; }', AFTER_SCRIPT: '[ -e /tmp/init_failed ] && [ -e /tmp/update_failed ]'}
           - {ROS_DISTRO: noetic, AFTER_SCRIPT: 'grep -q ID=ubuntu /etc/os-release && grep -q VERSION_CODENAME=focal /etc/os-release'}
           - {ROS_DISTRO: noetic, BEFORE_INIT: 'grep -q ID=debian /etc/os-release && grep -q VERSION_ID=\"10\" /etc/os-release', EXPECT_EXIT_CODE: 1}
           - {ROS_DISTRO: noetic, OS_NAME: debian, OS_CODE_NAME: buster, AFTER_SCRIPT: 'grep -q ID=debian /etc/os-release && grep -q VERSION_ID=\"10\" /etc/os-release'}
