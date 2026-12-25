@@ -348,7 +348,7 @@ function ici_setup_rosdep {
     fi
 
     if ! [ -d /etc/ros/rosdep/sources.list.d ]; then
-        ici_cmd ici_quiet ici_asroot rosdep init
+        ici_retry 3 ici_label ici_quiet ici_asroot rosdep init
     fi
     update_opts=()
     if [ -z "${ROSDISTRO_INDEX_URL:-}" ]; then
